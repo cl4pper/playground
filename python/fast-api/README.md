@@ -24,6 +24,18 @@ The server runs at http://127.0.0.1:8000.
 | Method | Path | Response |
 |---|---|---|
 | GET | `/` | `{"Hello": "World"}` |
+| POST | `/items?item=<name>` | The full items list, e.g. `[{"id": 1, "name": "dice"}]` |
+
+`POST /items` adds an item with an auto-incremented `id`. Items with a name that's already registered are skipped. Items are kept in memory only, so they're cleared when the server restarts.
+
+## Trying it with curl
+
+```
+curl 'http://127.0.0.1:8000/'
+curl -X POST 'http://127.0.0.1:8000/items?item=dice'
+```
+
+`item` is a query parameter, so no JSON body or `Content-Type` header is needed. Wrap URLs in single quotes so zsh doesn't treat `?` and `&` as special characters.
 
 ## Interactive docs
 
