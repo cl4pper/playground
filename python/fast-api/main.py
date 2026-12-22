@@ -2,6 +2,7 @@ from typing import TypedDict
 
 from fastapi import FastAPI, HTTPException
 from utils.custom_exceptions import FindingException
+from utils.find import find
 
 app = FastAPI()
 
@@ -24,8 +25,7 @@ def get_items():
 
 def add_item(item: str):
 	# check if item is not already registered
-	res = next((i for i in items if i['name'] == item), None)
-	if res != None:
+	if find(items, "name", item) != None:
 		raise FindingException("Value already registered!")
 
 	# get the items list actual length then create an id
