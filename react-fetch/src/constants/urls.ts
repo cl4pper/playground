@@ -1,1 +1,0 @@
-export const URL = "https://jsonplaceholder.typicode.com/comments";
