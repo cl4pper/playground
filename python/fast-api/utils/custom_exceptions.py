@@ -4,4 +4,4 @@ class FindingException(Exception):
 		super().__init__(self.message)
 
 	def __str__(self):
-		return f"Error code: 401 - {self.message}"
+		return f"Error code: 409 - {self.message}"

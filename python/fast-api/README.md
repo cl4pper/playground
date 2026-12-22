@@ -26,7 +26,7 @@ The server runs at http://127.0.0.1:8000.
 | GET | `/` | `{"Hello": "World"}` |
 | POST | `/items?item=<name>` | The full items list, e.g. `[{"id": 1, "name": "dice"}]` |
 
-`POST /items` adds an item with an auto-incremented `id`. Items with a name that's already registered are skipped. Items are kept in memory only, so they're cleared when the server restarts.
+`POST /items` adds an item with an auto-incremented `id`. If the name is already registered, it returns `409 Conflict` with `{"detail": "Value already registered!"}`. Items are kept in memory only, so they're cleared when the server restarts.
 
 ## Trying it with curl
 

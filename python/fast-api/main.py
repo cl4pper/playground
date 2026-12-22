@@ -1,6 +1,6 @@
 from typing import TypedDict
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from utils.custom_exceptions import FindingException
 
 app = FastAPI()
@@ -23,19 +23,20 @@ def get_items():
 '''
 
 def add_item(item: str):
-	try:
-		# check if item is not already registered
-		res = next((i for i in items if i['name'] == item), None)
-		if res != None:
-			raise FindingException("Value already registered!")
+	# check if item is not already registered
+	res = next((i for i in items if i['name'] == item), None)
+	if res != None:
+		raise FindingException("Value already registered!")
 
-		# get the items list actual length then create an id
-		id: int = len(items) + 1
-		new_item: ItemT = { 'id': id, 'name': item }
-		items.append(new_item)
-	except FindingException as err:
-		return err
+	# get the items list actual length then create an id
+	id: int = len(items) + 1
+	new_item: ItemT = { 'id': id, 'name': item }
+	items.append(new_item)
 
 @app.post("/items")
 def create_item(item: str):
-	add_item(item)
+	try:
+		add_item(item)
+	except FindingException as err:
+		raise HTTPException(status_code=409, detail=err.message)
+	return items
