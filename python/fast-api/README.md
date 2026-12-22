@@ -42,6 +42,18 @@ curl -X POST 'http://127.0.0.1:8000/items?item=dice'
 
 `item` is a query parameter, so no JSON body or `Content-Type` header is needed. Wrap URLs in single quotes so zsh doesn't treat `?` and `&` as special characters.
 
+## Project structure
+
+```
+fast-api/
+├── main.py                  # the app and its routes
+└── utils/
+    ├── custom_exceptions.py # FindingException (409) and NotFoundException (404)
+    └── find.py              # find(list, prop, value): first element whose <prop> equals <value>, or None
+```
+
+`main.py` uses `find` to look items up and raises a custom exception when a lookup fails. Each route catches that exception and raises an `HTTPException` with the matching status code, which FastAPI sends to the client as the error response.
+
 ## Interactive docs
 
 FastAPI generates API docs automatically while the server runs:
