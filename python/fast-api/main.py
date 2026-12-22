@@ -1,15 +1,10 @@
 from typing import TypedDict
 
 from fastapi import FastAPI, HTTPException
-from utils.custom_exceptions import FindingException
+from utils.custom_exceptions import FindingException, NotFoundException
 from utils.find import find
 
 app = FastAPI()
-
-@app.get("/")
-def root():
-	return {"Hello": "World"}
-
 
 class ItemT(TypedDict):
 	id: int
@@ -17,11 +12,20 @@ class ItemT(TypedDict):
 
 items: list[ItemT] = [{ 'id': 1, 'name': 'card' }]
 
-'''
 @app.get("/items")
 def get_items():
 	return items
-'''
+
+@app.get("/items/{id}")
+def get_item(id: int):
+	try:
+		item = find(items, "id", id)
+		if item == None:
+			raise NotFoundException("Item not found!")
+
+		return item
+	except NotFoundException as err:
+		raise HTTPException(status_code=404, detail=err.message)
 
 def add_item(item: str):
 	# check if item is not already registered
