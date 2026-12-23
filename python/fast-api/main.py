@@ -27,20 +27,24 @@ def get_item(id: int):
 	except NotFoundException as err:
 		raise HTTPException(status_code=404, detail=err.message)
 
-def add_item(item: str):
-	# check if item is not already registered
+# TODO: move this away
+def create_item(item: str):
+	"""
+	Check if item does not already exists then
+	create an ItemT with id based on list length.
+	"""
+
 	if find(items, "name", item) != None:
 		raise FindingException("Value already registered!")
 
-	# get the items list actual length then create an id
 	id: int = len(items) + 1
 	new_item: ItemT = { 'id': id, 'name': item }
 	items.append(new_item)
 
 @app.post("/items")
-def create_item(item: str):
+def post_item(item: str):
 	try:
-		add_item(item)
+		create_item(item)
 	except FindingException as err:
 		raise HTTPException(status_code=409, detail=err.message)
 	return items
