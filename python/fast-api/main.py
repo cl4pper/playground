@@ -1,16 +1,11 @@
-from typing import TypedDict
-
 from fastapi import FastAPI, HTTPException
 from utils.custom_exceptions import FindingException, NotFoundException
 from utils.find import find
+from utils.types import ItemDTO, PostItemDTO
 
 app = FastAPI()
 
-class ItemT(TypedDict):
-	id: int
-	name: str
-
-items: list[ItemT] = [{ 'id': 1, 'name': 'card' }]
+items: list[ItemDTO] = [ItemDTO(id=1, name='card', stock=0)]
 
 @app.get("/items")
 def get_items():
@@ -28,21 +23,21 @@ def get_item(id: int):
 		raise HTTPException(status_code=404, detail=err.message)
 
 # TODO: move this away
-def create_item(item: str):
+def create_item(item: PostItemDTO):
 	"""
 	Check if item does not already exists then
 	create an ItemT with id based on list length.
 	"""
 
-	if find(items, "name", item) != None:
+	if find(items, "name", item.name) != None:
 		raise FindingException("Value already registered!")
 
 	id: int = len(items) + 1
-	new_item: ItemT = { 'id': id, 'name': item }
+	new_item: ItemDTO = ItemDTO(id=id, name=item.name, stock=item.stock)
 	items.append(new_item)
 
 @app.post("/items")
-def post_item(item: str):
+def post_item(item: PostItemDTO):
 	try:
 		create_item(item)
 	except FindingException as err:
