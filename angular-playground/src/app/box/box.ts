@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   imports: [],
@@ -6,4 +6,8 @@ import { Component } from '@angular/core';
   styleUrl: './box.scss',
   templateUrl: './box.html',
 })
-export class Box {}
+export class Box {
+  readonly title = input.required<string>();
+  readonly text = input.required<string>();
+  readonly author = input.required<string>();
+}

@@ -7,12 +7,13 @@ $box-width: 300px;
 $box-height: 180px;
 $box-border-width: 1px;
 $box-border-radius: 3px;
+$box-padding: 16px;
 
-:host {
-  display: block;
+.box {
   box-sizing: border-box;
   width: $box-width;
   height: $box-height;
+  padding: $box-padding;
   border: $box-border-width solid $box-border-color;
   border-radius: $box-border-radius;
   background: $box-background;
