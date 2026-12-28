@@ -1,0 +1,19 @@
+// Colors
+$box-background: #fff;
+$box-border-color: #000;
+
+// Sizes
+$box-width: 300px;
+$box-height: 180px;
+$box-border-width: 1px;
+$box-border-radius: 3px;
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  width: $box-width;
+  height: $box-height;
+  border: $box-border-width solid $box-border-color;
+  border-radius: $box-border-radius;
+  background: $box-background;
+}
