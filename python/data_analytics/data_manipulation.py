@@ -5,6 +5,11 @@ BASE_DIR = os.getcwd()
 csv_path = "/datasets/brics.csv"
 brics = pd.read_csv(BASE_DIR + csv_path, index_col=0)
 
+# Configure pandas to display all columns
+pd.set_option('display.max_columns', None)
+# Optionally, increase column width if text is truncated
+pd.set_option('display.max_colwidth', None)
+
 print(brics)
 print(f"\nColumns: {brics.columns}")
 print(f"\nValues:\n {brics.values}")
