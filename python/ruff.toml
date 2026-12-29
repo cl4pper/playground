@@ -1,0 +1,7 @@
+src = ["fast-api"]
+
+[lint]
+extend-select = ["E711", "B904"]
+
+[format]
+indent-style = "tab"

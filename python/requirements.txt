@@ -22,6 +22,7 @@ pydantic_core==2.50.5
 pyparsing==3.3.4
 python-dateutil==4.0.0
 requests==2.34.2
+ruff==0.17.8
 scipy==1.18.1
 seaborn==0.13.2
 starlette==1.11.2
