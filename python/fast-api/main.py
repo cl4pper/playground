@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+
 from utils.custom_exceptions import FindingException, NotFoundException
 from utils.find import find
 from utils.types import ItemDTO, PostItemDTO
@@ -15,12 +16,12 @@ def get_items():
 def get_item(id: int):
 	try:
 		item = find(items, "id", id)
-		if item == None:
+		if item is None:
 			raise NotFoundException("Item not found!")
 
 		return item
 	except NotFoundException as err:
-		raise HTTPException(status_code=404, detail=err.message)
+		raise HTTPException(status_code=404, detail=err.message) from err
 
 # TODO: move this away
 def create_item(item: PostItemDTO):
@@ -29,7 +30,7 @@ def create_item(item: PostItemDTO):
 	create an ItemT with id based on list length.
 	"""
 
-	if find(items, "name", item.name) != None:
+	if find(items, "name", item.name) is not None:
 		raise FindingException("Value already registered!")
 
 	id: int = len(items) + 1
@@ -41,5 +42,5 @@ def post_item(item: PostItemDTO):
 	try:
 		create_item(item)
 	except FindingException as err:
-		raise HTTPException(status_code=409, detail=err.message)
+		raise HTTPException(status_code=409, detail=err.message) from err
 	return items
