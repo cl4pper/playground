@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Lints staged files before each commit. Enable once per clone with:
+#   git config core.hooksPath .githooks
+#
+# Checks the staged content rather than the working tree, so partially staged
+# files are judged on what will be committed. Never modifies or stages files.
+# Bypass with: git commit --no-verify
+
+set -u
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+failed=0
+warned="|"
+
+# Print each distinct warning once.
+warn() {
+	case "$warned" in *"|$1|"*) return ;; esac
+	warned="$warned$1|"
+	echo "pre-commit: warning: $1" >&2
+}
+
+find_ruff() {
+	if [ -x python/playground_env/bin/ruff ]; then
+		echo python/playground_env/bin/ruff
+	else
+		command -v ruff
+	fi
+}
+
+# nvm may not have put node on PATH, so fall back to its newest install.
+ensure_node() {
+	command -v node >/dev/null && return
+	local bin
+	bin=$(ls -d "${NVM_DIR:-$HOME/.nvm}"/versions/node/*/bin 2>/dev/null | sort -V | tail -n 1)
+	[ -n "$bin" ] && PATH="$bin:$PATH" && command -v node >/dev/null
+}
+
+lint_python() {
+	if [ -z "$ruff" ]; then
+		warn "ruff not found, skipping Python files (pip install -r python/requirements.txt)"
+		return
+	fi
+	git show ":$1" | "$ruff" check --quiet --force-exclude --output-format concise \
+		--stdin-filename "$1" - || failed=1
+}
+
+# Run the Prettier of the subproject that owns the file, if it uses one.
+lint_web() {
+	local dir
+	dir=$(dirname "$1")
+	while [ "$dir" != . ] && [ ! -f "$dir/package.json" ]; do
+		dir=$(dirname "$dir")
+	done
+	grep -q '"prettier"' "$dir/package.json" 2>/dev/null || return
+
+	if [ ! -x "$dir/node_modules/.bin/prettier" ]; then
+		warn "prettier not installed in $dir, skipping its files (npm install)"
+		return
+	fi
+	if ! ensure_node; then
+		warn "node not found, skipping Prettier checks"
+		return
+	fi
+
+	# Compare output instead of using --check, which exits 0 on syntax errors
+	# when reading from stdin.
+	local output
+	if ! output=$({ git show ":$1" |
+		(cd "$dir" && node_modules/.bin/prettier --stdin-filepath "${1#"$dir"/}") |
+		cmp -s - <(git show ":$1"); } 2>&1); then
+		echo "$1: Prettier check failed (fix: cd $dir && npx prettier --write '${1#"$dir"/}')"
+		# Show details only for real errors, such as invalid syntax.
+		printf '%s\n' "$output" | grep '\[error\]'
+		failed=1
+	fi
+}
+
+ruff=$(find_ruff)
+
+while IFS= read -r -d '' file; do
+	case "$file" in
+		*.py) lint_python "$file" ;;
+		*.js | *.jsx | *.mjs | *.cjs | *.ts | *.tsx | *.css | *.scss | *.html) lint_web "$file" ;;
+	esac
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "$failed" -ne 0 ]; then
+	echo "pre-commit: lint failed, commit aborted. Fix, re-stage, and try again." >&2
+	exit 1
+fi
